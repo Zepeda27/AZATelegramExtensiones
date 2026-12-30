@@ -19,6 +19,7 @@ Cuatro dedos en la pantalla durante un segundo vuelven a mostrar el informe.
 
 - La primera vez mueve los datos de Telegram a la carpeta compartida y deja un enlace en el sitio de antes. No copia ni borra nada.
 - Los datos quedan en el App Group. Si borras la app pero sigue instalada otra con el mismo grupo, pueden no borrarse: **cierra la sesión antes de borrarla**.
+- Solo actúa en Telegram y Swiftgram. No lo inyectes en WhatsApp ni en otras apps (la 0.1.0 no tenía esa protección).
 - No recupera las notificaciones nativas ni Siri.
 
 ## Compilar

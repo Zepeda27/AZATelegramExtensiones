@@ -39,6 +39,14 @@ static NSArray<NSString *> *Groups(void) {
     return groups;
 }
 
+// El unico grupo que se redirige: "group." + bundle id de la app, que es como lo pide Telegram.
+// Asi, si alguien inyecta este dylib en otra app (WhatsApp, por ejemplo), sus carpetas no se tocan.
+static NSString *TelegramGroup(void) {
+    NSString *base = NSBundle.mainBundle.bundleIdentifier;
+    if (IsExtension()) base = base.stringByDeletingPathExtension;
+    return [@"group." stringByAppendingString:base ?: @""];
+}
+
 #pragma mark - Carpeta compartida
 
 typedef NSURL *(*ContainerIMP)(id, SEL, NSString *);
@@ -132,7 +140,7 @@ static NSURL *Prepare(NSString *group, NSURL *dest) {
 
 static NSURL *hook_container(id self, SEL _cmd, NSString *group) {
     if (tDepth > 0) return gFirst(self, _cmd, group);
-    if (![group hasPrefix:@"group."] || [Groups() containsObject:group]) {
+    if (![group isEqualToString:TelegramGroup()] || [Groups() containsObject:group]) {
         if (group && [Groups() containsObject:group]) gResult = @"Tu firma ya incluye el grupo de Telegram; no hizo falta cambiar nada";
         return Previous(group);
     }
@@ -249,6 +257,11 @@ static void AppActive(void) {
 
 __attribute__((constructor)) static void AZAExtInit(void) {
     @autoreleasepool {
+        // MTContext es la clase de red de Telegram: si no esta, esta app no es Telegram.
+        if (!IsExtension() && !objc_getClass("MTContext")) {
+            NSLog(@"[AZAExt] esta app no es Telegram; no hago nada");
+            return;
+        }
         InstallHook();
         if (IsExtension()) {
             Log([NSString stringWithFormat:@"se abrió (%lu App Groups)", (unsigned long)Groups().count]);
