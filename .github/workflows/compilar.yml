@@ -1,0 +1,22 @@
+name: Compilar dylib
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión del release"
+        default: "0.1.0"
+        required: true
+permissions:
+  contents: write
+jobs:
+  compilar:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: ./compilar.sh
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "v$VERSION" salida/AZATelegramExtensiones.dylib --prerelease --title "AZA Telegram Extensiones $VERSION" --notes "Versión de prueba. Hace que Compartir funcione en Telegram y Swiftgram re-firmados con App Groups."
